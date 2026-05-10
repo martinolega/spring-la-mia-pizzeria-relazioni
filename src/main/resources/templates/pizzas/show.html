@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" th:rel="stylesheet">
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <nav th:replace="fragments/navbar :: navbar"></nav>
+
+    <div th:unless="${pizza} != null" class="container">
+        <p>No pizzas found</p>
+    </div>
+
+    <div class="container" th:if="${pizza} != null">
+        <!--Pizza details section-->
+        <div th:object="${pizza}">
+            <h1 th:text="*{name}"></h1>
+            <p th:text="'Ingredients: ' + *{description}"></p>
+            <p th:text="'Price: ' + *{price}"></p>
+            <img th:src="${pizza.imageUrl}" alt="Pizza image" style="max-width: 300px;">
+        </div>
+
+        <!--Offer section-->
+        <h2 class="mt-5">Offers </h2>
+
+        <div th:if="${pizza.offers.empty}">
+            <div class="alert alert-warning">
+                <p>No offers available for this pizza.</p>
+            </div>
+        </div>
+
+        <section class="row mb-3 offers" th:unless="${pizza.offers.empty}">
+            <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Description</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="offer : ${pizza.offers}">
+                            <td th:text="${offer.name}"></td>
+                            <td th:text="${offer.startDate}"></td>
+                            <td th:text="${offer.endDate}"></td>
+                            <td th:text="${offer.description}"></td>
+                            <td>
+                                <a th:href="@{/offers/edit/{id}(id=${offer.id})}" class="btn btn-primary">Edit</a>
+                            </td>
+
+
+
+                            <td>
+                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="'#delete-modal-' + ${offer.id}">Delete</button>
+
+                                <div class="modal fade" th:id="'delete-modal-' + ${offer.id}" tabindex="-1" aria-labelledby="delete-modal" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="exampleModalLabel">Deleting [[${offer.name}]]</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete <strong>[[${offer.name}]]</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button> -->
+                                                <form th:action="@{/offers/delete/{id}(id=${offer.id})}" method="post" class="d-inline-block">
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+    <!--<div th:replace="~{fragments/resources :: scripts}"></div>-->
+</body>
+</html>
