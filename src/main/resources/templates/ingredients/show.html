@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" th:rel="stylesheet">
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <nav th:replace="fragments/navbar :: navbar"></nav>
+
+    <div th:unless="${ingredient} != null" class="container">
+        <p>No ingredient found</p>
+    </div>
+
+    <div class="container" th:if="${ingredient} != null">
+        <!--Ingredient details section-->
+        <div th:object="${ingredient}">
+            <h1 th:text="*{name}"></h1>
+            <p th:if="${!#strings.isEmpty(#strings.trim(ingredient.description))}" th:text="'Description: ' + *{description}"></p>
+        </div>
+
+        <div class="mb-3">
+            <a th:href="@{/ingredients}" class="btn btn-primary">Back to List</a>
+        </div>
+    </div>
+    <!--<div th:replace="~{fragments/resources :: scripts}"></div>-->
+</body>
+</html>

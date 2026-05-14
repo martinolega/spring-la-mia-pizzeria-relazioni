@@ -7,6 +7,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+
+import com.example.spring_la_mia_pizzeria_relazioni.repository.IngredientRepository;
 import com.example.spring_la_mia_pizzeria_relazioni.repository.PizzaRepository;
 import com.example.spring_la_mia_pizzeria_relazioni.model.Pizza;
 import java.util.List;
@@ -23,6 +25,9 @@ public class PizzaController {
 
     @Autowired
     private PizzaRepository pizzaRepository;
+    
+    @Autowired
+    private IngredientRepository ingredientRepository;
 
     @GetMapping("")
     public String index(@RequestParam(name = "keyword", required = false) String keyword, Model model) {
@@ -47,14 +52,16 @@ public class PizzaController {
     @GetMapping("/create")
     public String create(Model model) {
         model.addAttribute("pizza", new Pizza());
-        return "pizzas/create";
+        model.addAttribute("ingredients", ingredientRepository.findAll());
+        return "pizzas/create-or-edit";
     }
 
     @PostMapping("/create")
     public String store(@Valid @ModelAttribute("pizza") Pizza formPizza, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("pizza", formPizza);
-            return "pizzas/create";
+            model.addAttribute("ingredients", ingredientRepository.findAll());
+            return "pizzas/create-or-edit";
         }
         pizzaRepository.save(formPizza);
         return "redirect:/pizzas";
@@ -64,14 +71,18 @@ public class PizzaController {
     public String edit(@PathVariable Integer id, Model model) {
         Pizza pizza = pizzaRepository.findById(id).get();
         model.addAttribute("pizza", pizza);
-        return "pizzas/edit";
+        model.addAttribute("ingredients", ingredientRepository.findAll());
+        model.addAttribute("edit", true);
+        return "pizzas/create-or-edit";
     }
 
     @PostMapping("/edit/{id}")
     public String update(@PathVariable Integer id, @Valid @ModelAttribute("pizza") Pizza formPizza, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("pizza", formPizza);
-            return "pizzas/edit";
+            model.addAttribute("ingredients", ingredientRepository.findAll());
+            model.addAttribute("edit", true);
+            return "pizzas/create-or-edit";
         }
         pizzaRepository.save(formPizza);
         return "redirect:/pizzas";

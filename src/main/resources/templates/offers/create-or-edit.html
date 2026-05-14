@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Offer</title>
+    <title th:text="${edit} ? 'Edit Offer' : 'Create Offer'"></title>
     <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" th:rel="stylesheet">
 </head>
 <body>
     <nav th:replace="fragments/navbar :: navbar"></nav>
 
     <div class="container">
-        <h1 class="text-center">Creating a new offer for [[${offer.pizza.name}]]</h1>
+        <h1 class="text-center" th:unless="${edit}">Creating a new offer for [[${offer.pizza.name}]]</h1>
+        <h1 class="text-center" th:if="${edit}">Editing offer for [[${offer.pizza.name}]]</h1>
 
         <form th:action="${edit} ? @{|/offers/edit/${offer.id}|} : @{/offers/create}" th:object="${offer}" method="post">
 

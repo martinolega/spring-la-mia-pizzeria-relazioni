@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" th:rel="stylesheet">
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <nav th:replace="fragments/navbar :: navbar"></nav>
+    <div class="container">
+        <h1 class="text-center">Ingredients</h1>
+
+        <form class="mb-3" th:action="@{/ingredients}" method="get">
+
+            <input type="text"
+                name="keyword"
+                class="form-control"
+                th:value="${keyword}"
+                placeholder="Search ingredient by name...">
+
+            <button class="btn btn-primary mt-2">Search</button>
+        </form>
+
+        <section class="row" th:unless="${ingredients.isEmpty()}">
+            <div class="col-12">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Pizzas</th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ingredient : ${ingredients}" th:object="${ingredient}">
+                            <td th:text="*{name}"></td>
+                            <td th:text="*{description}"></td>
+                            <td>
+                                <!--NUMERO DI PIZZE CHE UTILIZZANO L'INGREDIENTE-->
+                                <span th:text="${ingredient.pizzas.size()}"></span>
+                            <td>
+                                <a th:href="@{/ingredients/{id}(id=${ingredient.id})}" class="btn btn-primary btn-sm">Show</a>
+                            </td>
+                            <td>
+                                <a th:href="@{/ingredients/edit/{id}(id=${ingredient.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                            </td>
+                            <td>
+                                <!-- <form th:action="@{/ingredients/delete/{id}(id=${ingredient.id})}" method="post">
+                                    <button class="btn btn-danger btn-sm">Delete</button>
+                                </form> -->
+                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="'#delete-modal-' + ${ingredient.id}">Delete</button>
+
+                                <div class="modal fade" th:id="'delete-modal-' + ${ingredient.id}" tabindex="-1" aria-labelledby="delete-modal" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="exampleModalLabel">Deleting [[${ingredient.name}]]</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete <strong>[[${ingredient.name}]]</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button> -->
+                                                <form th:action="@{/ingredients/delete/{id}(id=${ingredient.id})}" method="post" class="d-inline-block">
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p th:if="${ingredients.isEmpty()}">No ingredients found.</p>
+
+        <a th:href="@{/ingredients/create}" class="btn btn-success mb-3">Create a new ingredient</a>
+    </div>
+    <!--<div th:replace="~{fragments/resources :: scripts}"></div>-->
+</body>
+</html>
